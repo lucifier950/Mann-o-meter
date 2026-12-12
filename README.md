@@ -91,6 +91,8 @@ The image bakes in the model and NLTK data, so containers start without download
 | `PORT` | `8000` | Listening port. |
 | `LOG_LEVEL` | `INFO` | Logging level. |
 
+**Logs:** on cloud VMs, ONNX Runtime may print one yellow `GetPciBusId ... Skipping pci_bus_id` warning when it starts. It is probing for a GPU, which this app doesn't use, and it is harmless.
+
 **Memory:** about 400 MB per instance. Workers share the model, because gunicorn runs with `--preload`. On a 512 MB plan, set `WEB_CONCURRENCY=1`.
 
 ## Project structure

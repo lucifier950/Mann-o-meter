@@ -30,7 +30,6 @@ from sklearn.metrics.pairwise import linear_kernel
 from tokenizers import Tokenizer
 
 log = logging.getLogger(__name__)
-ort.set_default_logger_severity(3)  # errors only: hides harmless GPU-probe warnings on CPU-only cloud VMs
 
 FAQ_PATH = Path(__file__).parent / "data" / "Mental_Health_FAQ.csv"
 MODEL_REPO = "sentence-transformers/all-MiniLM-L6-v2"
