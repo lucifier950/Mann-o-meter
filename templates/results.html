@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Your stress check results · Mann-o-meter{% endblock %}
+
+{% block content %}
+{% set tone = {'Low': 'good', 'Moderate': 'warning', 'High': 'critical'}[r.category] %}
+{% set icon = {'Low': 'emoji-smile', 'Moderate': 'emoji-neutral', 'High': 'emoji-frown'}[r.category] %}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+        <h1 class="h2 mb-4">Your stress check</h1>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-5">
+                <div class="card viz h-100 mb-0">
+                    <div class="card-body">
+                        <p class="stat-label">Estimated stress level</p>
+                        <p class="stat-value">{{ r.level }}<span class="stat-unit"> / 10</span></p>
+                        <span class="status status-{{ tone }}"><i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ r.category }} stress</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="card viz h-100 mb-0">
+                    <div class="card-body">
+                        <h2 class="chart-title">How you compare</h2>
+                        {% for label, value, mine in [('You', r.level, true), ('People aged ' ~ r.age_group.label|lower ~ ' (' ~ r.age_group.n ~ ' people)', r.age_group.mean, false), ('Everyone in the dataset (' ~ r.n ~ ' people)', r.overall_mean, false)] %}
+                        <div class="hbar">
+                            <span class="hbar-label">{{ label }}</span>
+                            <div class="hbar-track"><div class="hbar-fill{% if not mine %} is-muted{% endif %}" style="width: {{ value * 10 }}%"></div></div>
+                            <span class="hbar-value">{{ value }}</span>
+                        </div>
+                        {% endfor %}
+                        <p class="chart-note mb-0">Stress on the dataset's self-reported 1–10 scale.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if r.outside or r.estimated %}
+        <div class="alert alert-info" role="note">
+            <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i><strong>How reliable is this?</strong>
+            <ul class="mb-0 mt-2">
+                {% if r.outside %}<li>Some of your numbers are outside the range the model learned from, so treat the estimate as rough: {{ r.outside|join('; ') }}.</li>{% endif %}
+                {% if r.estimated %}<li>We used typical values for your {{ r.estimated|join(' and ') }} because you left {{ 'them' if r.estimated|length > 1 else 'it' }} blank.</li>{% endif %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Your health metrics</h2>
+                <div class="table-responsive">
+                    <table class="table metrics align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Metric</th><th scope="col">You</th><th scope="col" class="d-none d-sm-table-cell">Healthy range</th><th scope="col" class="d-none d-md-table-cell"><span class="visually-hidden">Position in range</span></th><th scope="col">Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for m in r.metrics %}
+                            <tr>
+                                <th scope="row" class="fw-normal">{{ m.label }}<span class="d-block d-sm-none small text-body-secondary">Healthy: {{ m.healthy }}</span></th>
+                                <td class="fw-semibold">{{ m.value }} {{ m.unit }}</td>
+                                <td class="text-body-secondary text-nowrap d-none d-sm-table-cell">{{ m.healthy }}</td>
+                                <td class="d-none d-md-table-cell range-cell">
+                                    <div class="range" aria-hidden="true">
+                                        <span class="range-band" style="left: {{ m.band_left }}%; width: {{ m.band_width }}%"></span>
+                                        <span class="range-marker bg-{{ m.status }}" style="left: {{ m.marker }}%"></span>
+                                    </div>
+                                </td>
+                                <td><span class="status status-{{ m.status }}"><i class="bi bi-{{ 'check-circle-fill' if m.status == 'good' else 'exclamation-circle-fill' }}" aria-hidden="true"></i>{{ m.status_label }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="chart-note mb-0 mt-3">The shaded band on each bar is the healthy range; the dot is you. Ranges: adult guidance (AHA for blood pressure, WHO for activity).</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 mb-3">What you can do</h2>
+                <ul class="recs">
+                    {% for rec in r.recommendations %}
+                    <li><i class="bi bi-{{ rec.icon }}" aria-hidden="true"></i><span>{{ rec.text }}</span></li>
+                    {% endfor %}
+                    <li><i class="bi bi-chat-heart" aria-hidden="true"></i><span>Have questions about stress, sleep or anxiety? <a href="{{ url_for('chatbot_interface') }}">Ask the chatbot</a>.</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-between d-print-none">
+            <a href="{{ url_for('stress_analyzer') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Change my answers</a>
+            <button type="button" class="btn btn-primary" data-print><i class="bi bi-printer me-2" aria-hidden="true"></i>Print or save as PDF</button>
+        </div>
+        <p class="small text-body-secondary mt-4">This estimate comes from a machine-learning model trained on {{ r.n }} people. It is not a diagnosis. If stress is affecting your daily life, please talk to a doctor or counsellor.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Stress insights · Mann-o-meter{% endblock %}
+{% block description %}How sleep, age and lifestyle relate to stress across 374 people, and what drives Mann-o-meter's stress estimate.{% endblock %}
+
+{% macro bar_chart(title, rows, note) %}
+<div class="card viz h-100 mb-0">
+    <div class="card-body">
+        <h2 class="chart-title">{{ title }}</h2>
+        {% for row in rows %}
+        <div class="hbar">
+            <span class="hbar-label">{{ row.label }}{% if row.n is defined %} <span class="text-body-secondary">({{ row.n }})</span>{% endif %}</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width: {{ row.width }}%"></div></div>
+            <span class="hbar-value">{{ row.value }}</span>
+        </div>
+        {% endfor %}
+        <p class="chart-note mb-0">{{ note }}</p>
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1 class="h2 mb-2">What the data says about stress</h1>
+<p class="text-body-secondary mb-4">Patterns across {{ data.n }} people in the Sleep Health and Lifestyle dataset, the same data behind the stress check. They show associations in one small dataset, not causes or clinical norms.</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card viz h-100 mb-0">
+            <div class="card-body">
+                <h2 class="chart-title">How stressed are people in the dataset?</h2>
+                {% for d in data.distribution %}
+                {% set tone = {'Low': 'good', 'Moderate': 'warning', 'High': 'critical'}[d.label] %}
+                <div class="hbar">
+                    <span class="hbar-label"><span class="status status-{{ tone }} status-plain"><i class="bi bi-{{ {'Low': 'emoji-smile', 'Moderate': 'emoji-neutral', 'High': 'emoji-frown'}[d.label] }}" aria-hidden="true"></i>{{ d.label }}</span></span>
+                    <div class="hbar-track"><div class="hbar-fill bg-{{ tone }}" style="width: {{ d.pct }}%"></div></div>
+                    <span class="hbar-value">{{ d.pct }}%</span>
+                </div>
+                {% endfor %}
+                <p class="chart-note mb-0">Share of people by self-reported stress: Low = 3, Moderate = 4–6, High = 7–8 (on 1–10).</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        {{ bar_chart('Average stress by hours of sleep', data.by_sleep, 'More sleep goes with much lower stress in this dataset. Number of people in brackets.') }}
+    </div>
+    <div class="col-lg-6">
+        {{ bar_chart('Average stress by age group', data.by_age, 'Ages in the dataset run from 27 to 59. Number of people in brackets.') }}
+    </div>
+    <div class="col-lg-6">
+        {{ bar_chart('What drives the stress estimate', data.importance, 'How much each input contributes to the model’s estimate (random-forest feature importance).') }}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h6"><i class="bi bi-clipboard-data me-2" aria-hidden="true"></i>How accurate is the stress estimate?</h2>
+        <p class="small text-body-secondary mb-0">
+            Tested on {{ data.accuracy.n_test }} people the model never saw, its estimate was off by {{ data.accuracy.mae }} points on average
+            (on the 1–10 scale; R² = {{ data.accuracy.r2 }}). That holds for people like those in the dataset: adults aged 27–59 who sleep 5.8–8.5 hours.
+            For everyone else, the results page says the estimate is rough.
+        </p>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('stress_analyzer') }}" class="btn btn-primary btn-lg"><i class="bi bi-heart-pulse me-2" aria-hidden="true"></i>Check my own stress</a>
+</div>
+{% endblock %}

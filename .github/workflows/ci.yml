@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/nltk_data
+          key: models-${{ hashFiles('chatbot.py') }}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t mannometer .
+      - name: Smoke-test the container
+        run: |
+          docker run -d --name app -p 8000:8000 -e SECRET_KEY=ci mannometer
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/ > /dev/null
+          curl -fsS --data-urlencode "user_input=I feel suicidal" http://127.0.0.1:8000/chatbot | grep -q 14416
+          curl -fsS --data-urlencode "user_input=what is the difference between CBT and DBT" http://127.0.0.1:8000/chatbot | grep -q '"type":"answer"'
+      - if: always()
+        run: docker logs app

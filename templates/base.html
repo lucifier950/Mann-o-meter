@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Mann-o-meter · Your mental wellness companion{% endblock %}</title>
+    <meta name="description" content="{% block description %}Ask mental-health questions, check your stress from sleep, activity and heart health, and reach Indian helplines in one tap. Free and private.{% endblock %}">
+    <meta name="theme-color" content="#16213e">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mann-o-meter">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.description() }}">
+    <meta property="og:image" content="{{ url_for('static', filename='og-image.jpg', _external=True) }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/poppins-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/montserrat-700.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" aria-label="Main">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}">Mann-o-meter</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% for endpoint, key, icon, label in [('chatbot_interface', 'chatbot', 'chat-heart', 'Chatbot'), ('stress_analyzer', 'analyzer', 'heart-pulse', 'Stress check'), ('insights', 'insights', 'bar-chart-line', 'Insights')] %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if active_page == key %} active{% endif %}"{% if active_page == key %} aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">
+                            <i class="bi bi-{{ icon }} me-1" aria-hidden="true"></i>{{ label }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% block hero %}{% endblock %}
+
+    <main id="main" class="container page">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            <i class="bi bi-{{ 'exclamation-triangle-fill' if category == 'danger' else 'info-circle-fill' }} me-2" aria-hidden="true"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <p class="h5 gradient-text">Mann-o-meter</p>
+                    <p class="small text-body-secondary">A free, private companion for understanding stress and finding trustworthy mental-health information.</p>
+                </div>
+                <div class="col-sm-4 col-lg-2">
+                    <p class="h6">Explore</p>
+                    <ul class="list-unstyled small footer-links">
+                        <li><a href="{{ url_for('home') }}">Home</a></li>
+                        <li><a href="{{ url_for('chatbot_interface') }}">Chatbot</a></li>
+                        <li><a href="{{ url_for('stress_analyzer') }}">Stress check</a></li>
+                        <li><a href="{{ url_for('insights') }}">Insights</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-8 col-lg-5">
+                    <p class="h6">Need to talk to someone now?</p>
+                    <ul class="list-unstyled small footer-links">
+                        {% for h in helplines %}
+                        <li><a href="tel:{{ h.tel }}">{{ h.name }}: {{ h.number }}</a> <span class="text-body-secondary">· {{ h.hours }}</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <hr>
+            <p class="small text-body-secondary mb-1"><strong>Not medical advice.</strong> Mann-o-meter is an educational self-help tool. It does not diagnose or treat any condition and is not a substitute for a qualified professional. If you are in danger, call 112.</p>
+            <p class="small text-body-secondary mb-0">© {{ year }} Mann-o-meter</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

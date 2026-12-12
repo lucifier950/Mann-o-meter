@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<section class="hero">
+    <div class="particles" id="particles" aria-hidden="true"></div>
+    <div class="container hero-content">
+        <p class="eyebrow">Free · Private · Indian helplines built in</p>
+        <h1 class="display-3">Understand your stress.<br>Find answers that help.</h1>
+        <p class="lead">Ask mental-health questions, check your stress from everyday habits like sleep and activity, and reach a real person when you need one.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ url_for('chatbot_interface') }}" class="btn btn-primary btn-lg"><i class="bi bi-chat-heart me-2" aria-hidden="true"></i>Ask a question</a>
+            <a href="{{ url_for('stress_analyzer') }}" class="btn btn-outline-light btn-lg"><i class="bi bi-activity me-2" aria-hidden="true"></i>Check my stress</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="mb-5" aria-labelledby="features-heading">
+    <h2 id="features-heading" class="text-center mb-4 gradient-text">Three ways Mann-o-meter helps</h2>
+    <div class="row g-4">
+        {% for endpoint, icon, title, text in [
+            ('chatbot_interface', 'chat-heart', 'Mental-health chatbot', 'Get answers from a curated mental-health FAQ about anxiety, depression, therapy and supporting loved ones. If it isn’t sure, it says so instead of guessing.'),
+            ('stress_analyzer', 'heart-pulse', 'One-minute stress check', 'Enter your sleep, activity and heart health. Get an estimated stress level, how you compare with people your age, and practical next steps.'),
+            ('insights', 'bar-chart-line', 'Data insights', 'See how sleep, age and activity relate to stress across 374 people, and how much each factor drives the estimate.'),
+        ] %}
+        <div class="col-md-4">
+            <a class="card card-link h-100" href="{{ url_for(endpoint) }}">
+                <div class="card-body text-center">
+                    <div class="feature-icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></div>
+                    <h3 class="h4">{{ title }}</h3>
+                    <p class="text-body-secondary mb-0">{{ text }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="trust mb-5" aria-labelledby="trust-heading">
+    <h2 id="trust-heading" class="visually-hidden">Why you can trust it</h2>
+    <div class="row g-4">
+        {% for icon, title, text in [
+            ('shield-lock', 'Private by design', 'No sign-up. Your chat messages and health answers are never saved on our servers.'),
+            ('patch-check', 'Grounded, not generated', 'Every chatbot answer is quoted from its FAQ library and shows which question it matched.'),
+            ('telephone', 'Help when it matters', 'Mentions of self-harm bring up free Indian helplines, including Tele-MANAS (14416), right away.'),
+        ] %}
+        <div class="col-md-4 d-flex gap-3">
+            <i class="bi bi-{{ icon }} trust-icon" aria-hidden="true"></i>
+            <div>
+                <h3 class="h6 mb-1">{{ title }}</h3>
+                <p class="small text-body-secondary mb-0">{{ text }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
