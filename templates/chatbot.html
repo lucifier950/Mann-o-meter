@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Mental-health chatbot · Mann-o-meter{% endblock %}
+{% block description %}Ask questions about anxiety, depression, stress, therapy and supporting loved ones. Answers are quoted from a curated mental-health FAQ, never made up.{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="h3 mb-1"><i class="bi bi-chat-heart me-2" aria-hidden="true"></i>Ask Mann-o-meter</h1>
+                <p class="mb-0 small">Answers are quoted from a mental-health FAQ library. If I'm not sure, I'll say so.</p>
+            </div>
+            <div class="card-body">
+                <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation">
+                    <div class="msg bot">Hi! Ask me about anxiety, depression, stress, therapy options, or supporting someone you care about. You can also tap a question below.</div>
+                    {% if reply %}{# no-JavaScript fallback: the form posted normally #}
+                    <div class="msg user">{{ asked }}</div>
+                    <div class="msg bot{% if reply.type == 'crisis' %} crisis{% endif %}">
+                        {% if reply.matched %}<p class="msg-meta">From the FAQ: “{{ reply.matched }}”</p>{% endif %}
+                        <div class="msg-body">{{ reply.text }}</div>
+                        {% if reply.type == 'crisis' %}
+                        <ul class="helplines">
+                            {% for h in reply.helplines %}<li><a href="tel:{{ h.tel }}">{{ h.name }}: {{ h.number }}</a><span class="d-block small">{{ h.hours }}</span></li>{% endfor %}
+                        </ul>
+                        <p class="small mb-0">{{ reply.footer }}</p>
+                        {% endif %}
+                        {% if reply.note %}<p class="msg-note">{{ reply.note }}</p>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="chips" id="suggestions" aria-label="Suggested questions">
+                    {% for s in suggestions %}<button type="button" class="chip" data-question="{{ s }}">{{ s }}</button>{% endfor %}
+                </div>
+
+                <form id="chat-form" class="mt-3" method="post" action="{{ url_for('chatbot_interface') }}" data-endpoint="{{ url_for('chatbot_interface') }}">
+                    <label for="user-input" class="visually-hidden">Your message</label>
+                    <div class="input-group">
+                        <input id="user-input" name="user_input" class="form-control" maxlength="{{ max_chars }}" autocomplete="off" placeholder="Type your question…" required>
+                        <button class="btn btn-primary" type="submit" id="send-btn" aria-label="Send"><i class="bi bi-send-fill" aria-hidden="true"></i><span class="ms-2 d-none d-sm-inline">Send</span></button>
+                    </div>
+                </form>
+
+                <p class="crisis-strip mt-3 mb-0">
+                    <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>
+                    Need to talk to someone now? <a href="tel:14416">Tele-MANAS 14416</a> (free, 24×7) · Emergency <a href="tel:112">112</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

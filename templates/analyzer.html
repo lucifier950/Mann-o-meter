@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Free stress check · Mann-o-meter{% endblock %}
+{% block description %}A one-minute stress check based on your sleep, activity, heart rate and blood pressure, with practical next steps. Free, private, no sign-up.{% endblock %}
+
+{% macro number_field(name, f, value, hint) %}
+<div class="mb-4">
+    <label for="{{ name }}" class="form-label fw-semibold">{{ f.label }}{% if not f.required %} <span class="text-body-secondary fw-normal">(optional)</span>{% endif %}</label>
+    <div class="input-group has-validation">
+        <input type="number" class="form-control" id="{{ name }}" name="{{ name }}" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}"
+               inputmode="{{ 'decimal' if f.step < 1 else 'numeric' }}" value="{{ '' if value is none else value }}"
+               {% if f.required %}required{% endif %} aria-describedby="{{ name }}-hint">
+        <span class="input-group-text">{{ f.unit }}</span>
+        <div class="invalid-feedback">Enter a number from {{ f.min }} to {{ f.max }}.</div>
+    </div>
+    {% if hint %}<div id="{{ name }}-hint" class="form-text">{{ hint }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="h3 mb-1"><i class="bi bi-heart-pulse me-2" aria-hidden="true"></i>Stress check</h1>
+                <p class="mb-0 small">Takes about a minute. Your answers aren't saved on our servers.</p>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('stress_analyzer') }}" class="needs-validation" novalidate>
+                    <div class="mb-4">
+                        <label for="gender" class="form-label fw-semibold">Gender</label>
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="" disabled {% if not values.get('gender') %}selected{% endif %}>Choose…</option>
+                            {% for g in genders %}
+                            <option value="{{ g }}" {% if values.get('gender') == g %}selected{% endif %}>{{ 'Other / prefer not to say' if g == 'Other' else g }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">Please choose an option.</div>
+                    </div>
+
+                    {{ number_field('age', fields.age, values.get('age'), 'The comparison uses people in a similar age group.') }}
+                    {{ number_field('sleep_duration', fields.sleep_duration, values.get('sleep_duration'), 'Your usual hours of sleep on a typical night.') }}
+                    {{ number_field('activity', fields.activity, values.get('activity'), 'Walking, sport, workouts, cycling: any movement that raises your heart rate.') }}
+
+                    <fieldset class="optional-group">
+                        <legend class="h6">Heart and blood pressure</legend>
+                        <p class="form-text mt-0 mb-3">Don't know these? Leave them blank and we'll use typical values. The estimate will be less personal.</p>
+                        {{ number_field('heart_rate', fields.heart_rate, values.get('heart_rate'), 'Your pulse while sitting quietly. Typical: 60–100 bpm.') }}
+                        <div class="row">
+                            <div class="col-sm-6">{{ number_field('systolic', fields.systolic, values.get('systolic'), 'Top number, e.g. 120') }}</div>
+                            <div class="col-sm-6">{{ number_field('diastolic', fields.diastolic, values.get('diastolic'), 'Bottom number, e.g. 80') }}</div>
+                        </div>
+                    </fieldset>
+
+                    <div class="d-grid mt-2">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-graph-up-arrow me-2" aria-hidden="true"></i>See my results</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer small text-body-secondary">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                An educational estimate from a small research dataset, not a diagnosis.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
